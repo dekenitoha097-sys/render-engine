@@ -12,7 +12,10 @@ pkg_check_modules(IMGUI REQUIRED IMPORTED_TARGET imgui)
 
 add_executable(aster_sandbox
     engine/core/main.cpp
+    engine/platform/window/glfw_window.cpp
 )
+
+target_include_directories(aster_sandbox PRIVATE engine)
 
 target_compile_features(aster_sandbox PRIVATE cxx_std_20)
 target_compile_definitions(aster_sandbox PRIVATE

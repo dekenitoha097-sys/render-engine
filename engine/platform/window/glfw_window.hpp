@@ -1,0 +1,28 @@
+#pragma once
+
+#include <memory>
+
+#include "platform/window/window.hpp"
+
+namespace aster::platform {
+
+class GLFWWindow final : public Window {
+  public:
+    explicit GLFWWindow(const WindowDesc &desc);
+    ~GLFWWindow() override;
+
+    GLFWWindow(const GLFWWindow &) = delete;
+    GLFWWindow &operator=(const GLFWWindow &) = delete;
+    GLFWWindow(GLFWWindow &&) = delete;
+    GLFWWindow &operator=(GLFWWindow &&) = delete;
+
+    [[nodiscard]] bool shouldClose() const override;
+    void pollEvents() override;
+    void swapBuffers() override;
+
+  private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+} // namespace aster::platform
