@@ -45,8 +45,6 @@ GLFWWindow::GLFWWindow(const WindowDesc &desc) {
     }
 
     impl_ = std::make_unique<Impl>(nativeWindow);
-    glfwMakeContextCurrent(nativeWindow);
-    glfwSwapInterval(1);
 
     spdlog::info("Created GLFW window '{}': {}x{}", desc.title, desc.width, desc.height);
 }
@@ -62,12 +60,12 @@ bool GLFWWindow::shouldClose() const {
     return glfwWindowShouldClose(impl_->window) == GLFW_TRUE;
 }
 
-void GLFWWindow::pollEvents() {
-    glfwPollEvents();
+void *GLFWWindow::nativeHandle() const noexcept {
+    return impl_->window;
 }
 
-void GLFWWindow::swapBuffers() {
-    glfwSwapBuffers(impl_->window);
+void GLFWWindow::pollEvents() {
+    glfwPollEvents();
 }
 
 } // namespace aster::platform

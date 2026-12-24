@@ -17,8 +17,8 @@ class GLFWWindow final : public Window {
     GLFWWindow &operator=(GLFWWindow &&) = delete;
 
     [[nodiscard]] bool shouldClose() const override;
+    [[nodiscard]] void *nativeHandle() const noexcept override;
     void pollEvents() override;
-    void swapBuffers() override;
 
   private:
     struct Impl;

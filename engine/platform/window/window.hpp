@@ -17,8 +17,8 @@ class Window {
     virtual ~Window() = default;
 
     [[nodiscard]] virtual bool shouldClose() const = 0;
+    [[nodiscard]] virtual void *nativeHandle() const noexcept = 0;
     virtual void pollEvents() = 0;
-    virtual void swapBuffers() = 0;
 };
 
 } // namespace aster::platform

@@ -13,6 +13,7 @@ pkg_check_modules(IMGUI REQUIRED IMPORTED_TARGET imgui)
 add_executable(aster_sandbox
     engine/core/main.cpp
     engine/platform/window/glfw_window.cpp
+    engine/rhi/opengl/opengl_context.cpp
 )
 
 target_include_directories(aster_sandbox PRIVATE engine)
