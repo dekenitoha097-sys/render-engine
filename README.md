@@ -46,8 +46,6 @@ The example selects its backend through `syeagine::rhi::createRenderDevice`. The
 `Null` backend can be selected without a window or GPU and is covered by the RHI
 factory test.
 
-## Test
-
 ```bash
 ctest --test-dir build --output-on-failure
 ```
