@@ -4,7 +4,7 @@
 
 #include "platform/window/window.hpp"
 
-namespace aster::rhi::opengl {
+namespace syeagine::rhi::opengl {
 
 class OpenGLContext final {
   public:
@@ -17,6 +17,7 @@ class OpenGLContext final {
     OpenGLContext &operator=(OpenGLContext &&) = delete;
 
     void clear(float red, float green, float blue, float alpha = 1.0F);
+    void drawTriangle();
     void present();
 
   private:
@@ -24,4 +25,4 @@ class OpenGLContext final {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace aster::rhi::opengl
+} // namespace syeagine::rhi::opengl

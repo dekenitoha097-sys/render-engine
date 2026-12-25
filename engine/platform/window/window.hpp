@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <string>
 
-namespace aster::platform {
+namespace syeagine::platform {
 
 struct WindowDesc {
-    std::string title{"Aster Engine"};
+    std::string title{"Syeagine"};
     std::uint32_t width{1280};
     std::uint32_t height{720};
     bool resizable{true};
@@ -21,4 +21,4 @@ class Window {
     virtual void pollEvents() = 0;
 };
 
-} // namespace aster::platform
+} // namespace syeagine::platform

@@ -1,6 +1,6 @@
-# Aster Engine
+# Syeagine
 
-Aster Engine is a modular 3D rendering engine project written in C++20.
+Syeagine is a modular 3D rendering engine project written in C++20.
 The first milestone establishes a reproducible application and build setup.
 
 ## Requirements
@@ -31,5 +31,5 @@ cmake --build build
 ## Run
 
 ```bash
-./build/aster_sandbox
+./build/syeagine_sandbox
 ```

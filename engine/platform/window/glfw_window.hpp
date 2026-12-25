@@ -4,7 +4,7 @@
 
 #include "platform/window/window.hpp"
 
-namespace aster::platform {
+namespace syeagine::platform {
 
 class GLFWWindow final : public Window {
   public:
@@ -25,4 +25,4 @@ class GLFWWindow final : public Window {
     std::unique_ptr<Impl> impl_;
 };
 
-} // namespace aster::platform
+} // namespace syeagine::platform

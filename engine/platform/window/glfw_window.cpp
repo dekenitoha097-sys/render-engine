@@ -7,7 +7,7 @@
 #include <GLFW/glfw3.h>
 #include <spdlog/spdlog.h>
 
-namespace aster::platform {
+namespace syeagine::platform {
 
 struct GLFWWindow::Impl {
     explicit Impl(GLFWwindow *nativeWindow) : window(nativeWindow) {}
@@ -33,6 +33,7 @@ GLFWWindow::GLFWWindow(const WindowDesc &desc) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 5);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
     glfwWindowHint(GLFW_RESIZABLE, desc.resizable ? GLFW_TRUE : GLFW_FALSE);
 
     GLFWwindow *nativeWindow =
@@ -68,4 +69,4 @@ void GLFWWindow::pollEvents() {
     glfwPollEvents();
 }
 
-} // namespace aster::platform
+} // namespace syeagine::platform
