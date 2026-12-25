@@ -1,6 +1,6 @@
 import pypandoc
 
-content = r'''# Aster Engine — Roadmap de développement
+content = r'''# Syeagine — Roadmap de développement
 
 > **Objectif :** construire progressivement un moteur de rendu 3D modulaire, extensible et indépendant de son API graphique. La première version doit être petite, fonctionnelle et testable, mais son architecture doit permettre d'ajouter plus tard OpenGL, Vulkan, Direct3D 12, Metal, un renderer CPU, du ray tracing et une intégration avec Blender.
 
@@ -157,7 +157,7 @@ Il ne doit pas appeler directement `glBindBuffer`, `glDrawElements` ou `vkCmdDra
 Ne crée pas immédiatement tous les fichiers. Ajoute les dossiers au fur et à mesure des phases. Cette structure est la destination visée, pas une obligation pour le premier commit.
 
 ```text
-aster-engine/
+syeagine-engine/
 ├── CMakeLists.txt
 ├── CMakePresets.json
 ├── README.md
@@ -205,7 +205,7 @@ aster-engine/
 │   │
 │   ├── rhi/
 │   │   ├── include/
-│   │   │   └── aster/rhi/
+│   │   │   └── syeagine/rhi/
 │   │   ├── opengl/
 │   │   ├── vulkan/
 │   │   └── null/
@@ -283,7 +283,7 @@ Le RHI est le contrat entre le moteur et le GPU. Il ne doit pas essayer de cache
 Ce code illustre les responsabilités. Il faudra adapter les signatures aux besoins réels et éviter de créer toute l'API en une fois.
 
 ```cpp
-namespace aster::rhi {
+namespace syeagine::rhi {
 
 enum class GraphicsAPI {
     OpenGL,
@@ -435,7 +435,7 @@ Travaille phase par phase. Chaque phase doit compiler et avoir un résultat obse
 - [ ] Installer CMake et Ninja.
 - [ ] Ajouter GLFW, GLM, spdlog et Dear ImGui.
 - [ ] Configurer `clang-format`.
-- [ ] Créer un exécutable `aster_sandbox`.
+- [ ] Créer un exécutable `syeagine_sandbox`.
 - [ ] Ajouter les logs et une configuration simple.
 - [ ] Ajouter un workflow CI Linux qui compile le projet.
 
@@ -834,8 +834,8 @@ vulkaninfo --summary
 ### Tâche 2 — Créer le dépôt
 
 ```bash
-mkdir -p ~/Projects/aster-engine
-cd ~/Projects/aster-engine
+mkdir -p ~/Projects/syeagine-engine
+cd ~/Projects/syeagine-engine
 
 git init
 mkdir -p engine/core examples/triangle docs tests
@@ -847,7 +847,7 @@ touch README.md CMakeLists.txt
 Créer un petit programme C++20 qui :
 
 - démarre ;
-- écrit `Aster Engine starting...` ;
+- écrit `Syeagine starting...` ;
 - affiche une version ;
 - se termine proprement.
 
@@ -916,6 +916,6 @@ La priorité n'est pas d'avoir immédiatement tous les effets graphiques. La pri
 Construis une petite fonctionnalité complète, teste-la, comprends-la, puis passe à la suivante.
 '''
 
-output_path = "/mnt/data/ASTER_ENGINE_ROADMAP.md"
+output_path = "/mnt/data/SYEAGINE_ENGINE_ROADMAP.md"
 pypandoc.convert_text(content, "md", format="md", outputfile=output_path, extra_args=["--standalone"])
 print(output_path)
