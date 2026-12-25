@@ -1,7 +1,7 @@
 # Syeagine
 
 Syeagine is a modular 3D rendering engine project written in C++20.
-The first milestone establishes a reproducible application and build setup.
+The current example opens a GLFW window and renders an OpenGL triangle.
 
 ## Requirements
 
@@ -30,6 +30,24 @@ cmake --build build
 
 ## Run
 
+The core sandbox starts and prints the engine version:
+
 ```bash
 ./build/syeagine_sandbox
+```
+
+The standalone triangle example opens a window and renders with OpenGL:
+
+```bash
+./build/syeagine_triangle
+```
+
+The example selects its backend through `syeagine::rhi::createRenderDevice`. The
+`Null` backend can be selected without a window or GPU and is covered by the RHI
+factory test.
+
+## Test
+
+```bash
+ctest --test-dir build --output-on-failure
 ```
