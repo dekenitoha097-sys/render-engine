@@ -47,7 +47,14 @@ struct OpenGLFunctions {
     PFNGLVERTEXATTRIBPOINTERPROC vertexAttribPointer{};
     PFNGLENABLEVERTEXATTRIBARRAYPROC enableVertexAttribArray{};
     PFNGLDRAWARRAYSPROC drawArrays{};
+    PFNGLDRAWELEMENTSPROC drawElements{};
     PFNGLENABLEPROC enable{};
+    PFNGLDISABLEPROC disable{};
+    PFNGLDEPTHFUNCPROC depthFunc{};
+    PFNGLCULLFACEPROC cullFace{};
+    PFNGLFRONTFACEPROC frontFace{};
+    PFNGLGETUNIFORMLOCATIONPROC getUniformLocation{};
+    PFNGLUNIFORMMATRIX4FVPROC uniformMatrix4fv{};
     PFNGLDEBUGMESSAGECALLBACKPROC debugMessageCallback{};
     PFNGLVIEWPORTPROC viewport{};
     PFNGLGENTEXTURESPROC genTextures{};
@@ -89,7 +96,14 @@ struct OpenGLFunctions {
         SYEAGINE_LOAD_GL(vertexAttribPointer, "glVertexAttribPointer")
         SYEAGINE_LOAD_GL(enableVertexAttribArray, "glEnableVertexAttribArray")
         SYEAGINE_LOAD_GL(drawArrays, "glDrawArrays")
+        SYEAGINE_LOAD_GL(drawElements, "glDrawElements")
         SYEAGINE_LOAD_GL(enable, "glEnable")
+        SYEAGINE_LOAD_GL(disable, "glDisable")
+        SYEAGINE_LOAD_GL(depthFunc, "glDepthFunc")
+        SYEAGINE_LOAD_GL(cullFace, "glCullFace")
+        SYEAGINE_LOAD_GL(frontFace, "glFrontFace")
+        SYEAGINE_LOAD_GL(getUniformLocation, "glGetUniformLocation")
+        SYEAGINE_LOAD_GL(uniformMatrix4fv, "glUniformMatrix4fv")
         SYEAGINE_LOAD_GL(debugMessageCallback, "glDebugMessageCallback")
         SYEAGINE_LOAD_GL(viewport, "glViewport")
         SYEAGINE_LOAD_GL(genTextures, "glGenTextures")
@@ -116,7 +130,8 @@ GLenum bufferTarget(BufferUsage usage) {
     case BufferUsage::Vertex:
         return GL_ARRAY_BUFFER;
     case BufferUsage::Index:
-        return GL_ELEMENT_ARRAY_BUFFER;
+        // The index buffer is attached to a VAO later during command recording.
+        return GL_COPY_WRITE_BUFFER;
     case BufferUsage::Uniform:
         return GL_UNIFORM_BUFFER;
     }
@@ -325,6 +340,7 @@ class OpenGLCommandList final : public CommandList {
         recording_ = true;
         pipeline_ = nullptr;
         vertexBufferBound_ = false;
+        indexBufferBound_ = false;
     }
 
     void clearColor(float red, float green, float blue, float alpha) override {
@@ -338,7 +354,7 @@ class OpenGLCommandList final : public CommandList {
         int height = 0;
         glfwGetFramebufferSize(window_, &width, &height);
         gl_.viewport(0, 0, width, height);
-        gl_.clear(GL_COLOR_BUFFER_BIT);
+        gl_.clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
     void bindPipeline(const Pipeline &pipeline) override {
@@ -349,6 +365,19 @@ class OpenGLCommandList final : public CommandList {
         }
         gl_.useProgram(pipeline_->program());
         gl_.bindVertexArray(pipeline_->vertexArray());
+        if (pipeline_->desc().depthTest) {
+            gl_.enable(GL_DEPTH_TEST);
+            gl_.depthFunc(GL_LESS);
+        } else {
+            gl_.disable(GL_DEPTH_TEST);
+        }
+        if (pipeline_->desc().backFaceCulling) {
+            gl_.enable(GL_CULL_FACE);
+            gl_.cullFace(GL_BACK);
+            gl_.frontFace(GL_CCW);
+        } else {
+            gl_.disable(GL_CULL_FACE);
+        }
     }
 
     void bindVertexBuffer(const Buffer &buffer) override {
@@ -372,6 +401,31 @@ class OpenGLCommandList final : public CommandList {
         vertexBufferBound_ = true;
     }
 
+    void bindIndexBuffer(const Buffer &buffer) override {
+        requireRecording();
+        if (pipeline_ == nullptr) {
+            throw std::logic_error("Bind a pipeline before its index buffer");
+        }
+        const auto *indexBuffer = dynamic_cast<const OpenGLBuffer *>(&buffer);
+        if (indexBuffer == nullptr || indexBuffer->usage() != BufferUsage::Index) {
+            throw std::invalid_argument("Expected an OpenGL index buffer");
+        }
+        gl_.bindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer->id());
+        indexBufferBound_ = true;
+    }
+
+    void setUniformMat4(std::string_view name, std::span<const float, 16> values) override {
+        requireRecording();
+        if (pipeline_ == nullptr) {
+            throw std::logic_error("Bind a pipeline before setting its uniforms");
+        }
+        const std::string uniformName(name);
+        const GLint location = gl_.getUniformLocation(pipeline_->program(), uniformName.c_str());
+        if (location >= 0) {
+            gl_.uniformMatrix4fv(location, 1, GL_FALSE, values.data());
+        }
+    }
+
     void draw(std::uint32_t vertexCount, std::uint32_t firstVertex) override {
         requireRecording();
         if (pipeline_ == nullptr || !vertexBufferBound_ || vertexCount == 0 ||
@@ -381,6 +435,18 @@ class OpenGLCommandList final : public CommandList {
         }
         gl_.drawArrays(GL_TRIANGLES, static_cast<GLint>(firstVertex),
                        static_cast<GLsizei>(vertexCount));
+    }
+
+    void drawIndexed(std::uint32_t indexCount, std::uint32_t firstIndex) override {
+        requireRecording();
+        if (pipeline_ == nullptr || !vertexBufferBound_ || !indexBufferBound_ || indexCount == 0 ||
+            indexCount > static_cast<std::uint32_t>(std::numeric_limits<GLsizei>::max())) {
+            throw std::logic_error("OpenGL indexed draw requires a pipeline, vertex buffer, index "
+                                   "buffer, and indices");
+        }
+        const auto byteOffset = static_cast<std::uintptr_t>(firstIndex) * sizeof(std::uint32_t);
+        gl_.drawElements(GL_TRIANGLES, static_cast<GLsizei>(indexCount), GL_UNSIGNED_INT,
+                         reinterpret_cast<const void *>(byteOffset));
     }
 
     void end() override {
@@ -400,6 +466,7 @@ class OpenGLCommandList final : public CommandList {
     const OpenGLPipeline *pipeline_{};
     bool recording_{};
     bool vertexBufferBound_{};
+    bool indexBufferBound_{};
 };
 
 class OpenGLRenderDevice final : public RenderDevice {

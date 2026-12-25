@@ -62,6 +62,22 @@ target_link_libraries(syeagine_triangle PRIVATE
     spdlog::spdlog
 )
 
+add_executable(syeagine_scene3d
+    examples/scene3d/main.cpp
+    engine/platform/window/glfw_window.cpp
+)
+syeagine_configure_target(syeagine_scene3d)
+target_include_directories(syeagine_scene3d PRIVATE engine)
+target_compile_definitions(syeagine_scene3d PRIVATE
+    SYEAGINE_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/engine/shaders/glsl/opengl"
+)
+target_link_libraries(syeagine_scene3d PRIVATE
+    syeagine_rhi
+    glfw
+    glm::glm
+    spdlog::spdlog
+)
+
 include(CTest)
 if(BUILD_TESTING)
     add_executable(syeagine_rhi_factory_test tests/unit/rhi_factory_test.cpp)

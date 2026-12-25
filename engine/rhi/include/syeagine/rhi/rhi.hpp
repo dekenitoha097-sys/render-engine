@@ -5,6 +5,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace syeagine::platform {
@@ -18,6 +19,7 @@ enum class BufferUsage { Vertex, Index, Uniform };
 enum class TextureFormat { RGBA8, Depth24 };
 enum class ShaderStage { Vertex, Fragment };
 enum class VertexFormat { Float2, Float3 };
+enum class PrimitiveTopology { Triangles };
 
 struct BufferDesc {
     std::size_t size{};
@@ -44,6 +46,9 @@ struct VertexAttributeDesc {
 struct PipelineDesc {
     std::size_t vertexStride{};
     std::vector<VertexAttributeDesc> vertexAttributes;
+    PrimitiveTopology topology{PrimitiveTopology::Triangles};
+    bool depthTest{};
+    bool backFaceCulling{};
 };
 
 class Buffer {
@@ -76,7 +81,10 @@ class CommandList {
     virtual void clear() = 0;
     virtual void bindPipeline(const Pipeline &pipeline) = 0;
     virtual void bindVertexBuffer(const Buffer &buffer) = 0;
+    virtual void bindIndexBuffer(const Buffer &buffer) = 0;
+    virtual void setUniformMat4(std::string_view name, std::span<const float, 16> values) = 0;
     virtual void draw(std::uint32_t vertexCount, std::uint32_t firstVertex = 0) = 0;
+    virtual void drawIndexed(std::uint32_t indexCount, std::uint32_t firstIndex = 0) = 0;
     virtual void end() = 0;
 };
 
