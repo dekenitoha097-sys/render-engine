@@ -8,9 +8,11 @@
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <numbers>
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -57,6 +59,41 @@ Mesh createMesh(syeagine::rhi::RenderDevice &device, std::span<const Vertex> ver
     mesh.indexCount = static_cast<std::uint32_t>(indices.size());
     mesh.model = model;
     return mesh;
+}
+
+Mesh createSphere(syeagine::rhi::RenderDevice &device, const glm::mat4 &model) {
+    constexpr std::uint32_t latitudeSegments = 16;
+    constexpr std::uint32_t longitudeSegments = 24;
+    constexpr float radius = 0.72F;
+
+    std::vector<Vertex> vertices;
+    vertices.reserve((latitudeSegments + 1) * (longitudeSegments + 1));
+    for (std::uint32_t latitude = 0; latitude <= latitudeSegments; ++latitude) {
+        const float phi = std::numbers::pi_v<float> * static_cast<float>(latitude) /
+                          static_cast<float>(latitudeSegments);
+        for (std::uint32_t longitude = 0; longitude <= longitudeSegments; ++longitude) {
+            const float theta = 2.0F * std::numbers::pi_v<float> * static_cast<float>(longitude) /
+                                static_cast<float>(longitudeSegments);
+            const glm::vec3 direction{std::sin(phi) * std::cos(theta), std::cos(phi),
+                                      std::sin(phi) * std::sin(theta)};
+            const glm::vec3 color{0.20F + 0.65F * (direction.x * 0.5F + 0.5F),
+                                  0.22F + 0.60F * (direction.y * 0.5F + 0.5F), 0.85F};
+            vertices.push_back({direction * radius, color});
+        }
+    }
+
+    std::vector<std::uint32_t> indices;
+    indices.reserve(latitudeSegments * longitudeSegments * 6);
+    for (std::uint32_t latitude = 0; latitude < latitudeSegments; ++latitude) {
+        for (std::uint32_t longitude = 0; longitude < longitudeSegments; ++longitude) {
+            const std::uint32_t first = latitude * (longitudeSegments + 1) + longitude;
+            const std::uint32_t nextRow = first + longitudeSegments + 1;
+            indices.insert(indices.end(),
+                           {first, first + 1, nextRow, first + 1, nextRow + 1, nextRow});
+        }
+    }
+
+    return createMesh(device, vertices, indices, model);
 }
 
 void drawMesh(syeagine::rhi::CommandList &commands, const Mesh &mesh, const glm::mat4 &view,
@@ -107,10 +144,27 @@ int main() {
         }};
         constexpr std::array<std::uint32_t, 6> planeIndices{0, 1, 2, 0, 2, 3};
 
+        constexpr std::array<Vertex, 5> pyramidVertices{{
+            {{-0.78F, 0.0F, -0.78F}, {0.95F, 0.40F, 0.15F}},
+            {{0.78F, 0.0F, -0.78F}, {0.95F, 0.72F, 0.15F}},
+            {{0.78F, 0.0F, 0.78F}, {0.90F, 0.25F, 0.18F}},
+            {{-0.78F, 0.0F, 0.78F}, {0.95F, 0.48F, 0.20F}},
+            {{0.0F, 1.55F, 0.0F}, {1.0F, 0.90F, 0.35F}},
+        }};
+        constexpr std::array<std::uint32_t, 18> pyramidIndices{
+            0, 2, 3, 0, 1, 2, 3, 2, 4, 2, 1, 4, 1, 0, 4, 0, 3, 4,
+        };
+
         const glm::mat4 cubeModel = glm::translate(glm::mat4(1.0F), glm::vec3(0.0F, 0.82F, 0.0F));
         const glm::mat4 planeModel{1.0F};
+        const glm::mat4 sphereModel =
+            glm::translate(glm::mat4(1.0F), glm::vec3(-2.15F, 0.73F, 0.0F));
+        const glm::mat4 pyramidModel =
+            glm::translate(glm::mat4(1.0F), glm::vec3(2.15F, 0.02F, 0.0F));
         Mesh cube = createMesh(*device, cubeVertices, cubeIndices, cubeModel);
         Mesh plane = createMesh(*device, planeVertices, planeIndices, planeModel);
+        Mesh sphere = createSphere(*device, sphereModel);
+        Mesh pyramid = createMesh(*device, pyramidVertices, pyramidIndices, pyramidModel);
 
         auto vertexShader = device->createShader(
             {syeagine::rhi::ShaderStage::Vertex,
@@ -166,6 +220,8 @@ int main() {
             commands->bindPipeline(*pipeline);
             drawMesh(*commands, plane, view, projection);
             drawMesh(*commands, cube, view, projection);
+            drawMesh(*commands, sphere, view, projection);
+            drawMesh(*commands, pyramid, view, projection);
             commands->end();
             device->present();
         }

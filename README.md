@@ -42,7 +42,7 @@ The standalone triangle example opens a window and renders with OpenGL:
 ./build/syeagine_triangle
 ```
 
-The 3D scene example renders a cube and a plane with a free camera:
+The 3D scene example renders a cube, sphere, pyramid, and plane with a free camera:
 
 ```bash
 ./build/syeagine_scene3d
