@@ -68,6 +68,7 @@ class NullCommandList final : public CommandList {
         recording_ = true;
         pipelineBound_ = false;
         vertexBufferBound_ = false;
+        indexBufferBound_ = false;
     }
 
     void clearColor(float, float, float, float) override {
@@ -88,10 +89,30 @@ class NullCommandList final : public CommandList {
         vertexBufferBound_ = true;
     }
 
+    void bindIndexBuffer(const Buffer &) override {
+        requireRecording();
+        indexBufferBound_ = true;
+    }
+
+    void setUniformMat4(std::string_view, std::span<const float, 16>) override {
+        requireRecording();
+        if (!pipelineBound_) {
+            throw std::logic_error("Bind a pipeline before setting its uniforms");
+        }
+    }
+
     void draw(std::uint32_t vertexCount, std::uint32_t) override {
         requireRecording();
         if (!pipelineBound_ || !vertexBufferBound_ || vertexCount == 0) {
             throw std::logic_error("Null draw requires a pipeline, vertex buffer, and vertices");
+        }
+    }
+
+    void drawIndexed(std::uint32_t indexCount, std::uint32_t) override {
+        requireRecording();
+        if (!pipelineBound_ || !vertexBufferBound_ || !indexBufferBound_ || indexCount == 0) {
+            throw std::logic_error(
+                "Null indexed draw requires a pipeline, vertex buffer, index buffer, and indices");
         }
     }
 
@@ -110,6 +131,7 @@ class NullCommandList final : public CommandList {
     bool recording_{};
     bool pipelineBound_{};
     bool vertexBufferBound_{};
+    bool indexBufferBound_{};
 };
 
 class NullRenderDevice final : public RenderDevice {

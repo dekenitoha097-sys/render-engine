@@ -18,7 +18,12 @@ class GLFWWindow final : public Window {
 
     [[nodiscard]] bool shouldClose() const override;
     [[nodiscard]] void *nativeHandle() const noexcept override;
+    [[nodiscard]] bool isKeyPressed(Key key) const override;
+    [[nodiscard]] CursorPosition cursorPosition() const override;
+    [[nodiscard]] FramebufferSize framebufferSize() const override;
     void pollEvents() override;
+    void setCursorCaptured(bool captured) override;
+    void requestClose() override;
 
   private:
     struct Impl;
